@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c4501a">
+  <title>Vendor Kitchen | Customer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Vendor Kitchen home">
+      <span class="brand-mark">VK</span>
+      <span>
+        <strong>Vendor Kitchen</strong>
+        <small>Made fresh for you</small>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="active" href="./">Menu</a>
+      <a href="track.html">Track order</a>
+    </nav>
+
+    <button class="theme-button" id="themeButton" type="button" aria-label="Switch color theme">☾</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Fresh from the kitchen</p>
+        <h1>Good food,<br>made for you.</h1>
+        <p class="hero-text">Choose a meal, place your order, and follow it from the kitchen to ready.</p>
+        <a class="hero-button" href="#menu">Explore menu <span>→</span></a>
+      </div>
+      <div class="hero-dish" aria-hidden="true">
+        <span class="dish-ring dish-ring-one"></span>
+        <span class="dish-ring dish-ring-two"></span>
+        <span class="dish-emoji">🍲</span>
+      </div>
+    </section>
+
+    <section class="menu-section" id="menu">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Today’s menu</p>
+          <h2>What are you craving?</h2>
+        </div>
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="menuSearch" type="search" placeholder="Search meals">
+        </label>
+      </div>
+
+      <div class="category-row" id="categoryRow" aria-label="Menu categories">
+        <button class="category active" type="button" data-category="All">All</button>
+        <button class="category" type="button" data-category="Main">Main dishes</button>
+        <button class="category" type="button" data-category="Side">Sides</button>
+        <button class="category" type="button" data-category="Drink">Drinks</button>
+      </div>
+
+      <div class="menu-layout">
+        <div class="menu-grid" id="menuGrid" aria-live="polite">
+          <article class="meal-skeleton"></article>
+          <article class="meal-skeleton"></article>
+          <article class="meal-skeleton"></article>
+          <article class="meal-skeleton"></article>
+        </div>
+
+        <aside class="order-panel" aria-label="Your order">
+          <div class="order-panel-head">
+            <div>
+              <p class="eyebrow">Your order</p>
+              <h3>Checkout</h3>
+            </div>
+            <span class="order-count" id="orderCount">0 items</span>
+          </div>
+
+          <div id="selectedMeal" class="selected-empty">
+            <span class="empty-icon">🍽️</span>
+            <p>Select a meal to begin</p>
+          </div>
+
+          <form id="orderForm" novalidate>
+            <label>
+              <span>Customer name</span>
+              <input id="customerName" name="customer_name" type="text" maxlength="80" autocomplete="name" placeholder="Enter your name" required>
+              <small class="field-error" id="nameError"></small>
+            </label>
+
+            <label>
+              <span>Quantity</span>
+              <div class="quantity-control">
+                <button id="decreaseQuantity" type="button" aria-label="Decrease quantity">−</button>
+                <output id="quantity" aria-live="polite">1</output>
+                <button id="increaseQuantity" type="button" aria-label="Increase quantity">+</button>
+              </div>
+            </label>
+
+            <div class="total-row">
+              <span>Total</span>
+              <strong id="orderTotal">₦0.00</strong>
+            </div>
+
+            <button class="place-order" id="placeOrderButton" type="submit" disabled>
+              Place order <span>→</span>
+            </button>
+          </form>
+
+          <p class="order-status" id="orderStatus" aria-live="polite"></p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
