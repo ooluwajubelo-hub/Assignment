@@ -511,7 +511,7 @@ async function setStatus(order, status, button) {
   }
 
   try {
-    await api(`/api/orders/${order.id}/status`, {
+    await vendorApi(`/api/orders/${order.id}/status`, {
       method: 'PATCH',
       body: JSON.stringify({ status }),
     });
@@ -548,7 +548,7 @@ async function loadOrders(forceLive = false) {
 
   isLoadingOrders = true;
   try {
-    const live = await api('/api/orders');
+    const live = await vendorApi('/api/orders');
     if (!Array.isArray(live)) throw new ApiError('The orders endpoint returned an unexpected response.');
     showError('');
 

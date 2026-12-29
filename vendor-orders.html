@@ -25,9 +25,9 @@
       </div>
       <div class="nav-label">Workspace</div>
       <nav class="nav">
-        <a href="https://vendor-kitchen-ift.vercel.app/"><span class="icon">📊</span>Overview</a>
-        <a href="https://vendor-kitchen-ift.vercel.app/menu"><span class="icon">🍽️</span>Menu Manager</a>
-        <a href="https://vendor-kitchen-ift.vercel.app/orders"><span class="icon">🔥</span>Kitchen Orders</a>
+        <a href="vendor-orders.html"><span class="icon">📊</span>Overview</a>
+        <a href="vendor-menu.html"><span class="icon">🍽️</span>Menu Manager</a>
+        <a href="vendor-orders.html"><span class="icon">🔥</span>Kitchen Orders</a>
         <a href="vendor-orders.html" class="active"><span class="icon">📍</span>Order Status</a>
         <a href="https://vendor-kitchen-ift.vercel.app/analytics"><span class="icon">📈</span>Analytics</a>
         <a href="https://vendor-kitchen-ift.vercel.app/settings"><span class="icon">⚙️</span>Settings</a>
@@ -60,7 +60,7 @@
             <span class="chip"><span class="pulse" id="headerDot"></span><span id="liveText">Live · auto-refresh</span></span>
             <button class="btn btn-secondary theme-mini" type="button" id="themeToggleBtn" aria-label="Toggle theme">☾ Dark</button>
             <button class="btn btn-secondary" type="button" id="refreshBtn">↻ Refresh</button>
-            <a class="btn btn-primary" href="https://vendor-kitchen-ift.vercel.app/orders">Open queue →</a>
+            <a class="btn btn-primary" href="vendor-orders.html">Open queue →</a>
           </div>
         </div>
 
@@ -287,6 +287,7 @@
   <div id="toasts"></div>
   <script src="api-config.js"></script>
   <script src="common.js"></script>
+  <script src="vendor-api.js"></script>
   <script src="vendor-orders.js"></script>
 </body>
 </html>

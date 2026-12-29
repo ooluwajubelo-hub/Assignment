@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu Manager — Vendor Kitchen</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="vendor-orders.html">
+        <div class="brand-mark">🍳</div>
+        <div><div class="brand-name" data-brand-name>Vendor Kitchen</div><div class="brand-sub">Vendor console</div></div>
+      </a>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav" aria-label="Vendor navigation">
+        <a href="vendor-orders.html"><span class="icon">🔥</span>Kitchen Orders</a>
+        <a class="active" href="vendor-menu.html"><span class="icon">🍽️</span>Menu Manager</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="status-line"><span class="pulse paused"></span><span id="menuApiState">Connecting to API</span></div>
+        <div class="foot-note" data-api-host>API</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="content">
+        <header class="page-head">
+          <div>
+            <div class="eyebrow">Vendor workspace</div>
+            <h1>Menu Manager</h1>
+            <p class="subtitle">Add meals and control what customers can order.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-secondary" id="refreshMenu" type="button">↻ Refresh menu</button>
+          </div>
+        </header>
+
+        <div id="menuError" class="api-alert" hidden role="alert"></div>
+        <div id="menuNotice" class="api-alert" hidden role="status"></div>
+
+        <section class="card">
+          <div class="card-head">
+            <div><h2>Add a meal</h2><p class="hint">New available meals are immediately visible on the customer menu.</p></div>
+          </div>
+          <form id="addMealForm" class="order-form" novalidate>
+            <div class="grid-2">
+              <div class="field">
+                <label for="mealName">Meal name</label>
+                <input id="mealName" name="name" maxlength="120" required>
+              </div>
+              <div class="field">
+                <label for="mealPrice">Price (₦)</label>
+                <input id="mealPrice" name="price" type="number" min="0.01" step="0.01" required>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="mealCategory">Category</label>
+                <select id="mealCategory" name="category">
+                  <option value="Main">Main dish</option>
+                  <option value="Side">Side</option>
+                  <option value="Drink">Drink</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="mealDescription">Description</label>
+                <input id="mealDescription" name="description" maxlength="500">
+              </div>
+            </div>
+            <button class="btn btn-primary" id="addMealButton" type="submit">Add to customer menu →</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div><h2>Meals</h2><p class="hint">Availability updates are shared with the customer site.</p></div>
+            <span class="chip" id="mealCount">0 meals</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Meal</th><th>Category</th><th>Price</th><th>Availability</th><th>Action</th></tr></thead>
+              <tbody id="menuItemsTable"></tbody>
+            </table>
+          </div>
+          <div id="emptyMenu" class="empty" hidden><span class="icon">🍽️</span><p>No menu items yet. Add the first meal above.</p></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="api-config.js"></script>
+  <script src="common.js"></script>
+  <script src="vendor-api.js"></script>
+  <script src="vendor-menu.js"></script>
+</body>
+</html>
