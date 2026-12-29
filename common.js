@@ -2,25 +2,94 @@
 
 /* ============================================================
    Shared helpers for Vendor Kitchen screens
-   Matched to https://vendor-kitchen-ift.vercel.app/common.js
+   Developer 2 Customer App — integrated with Developer 1 API
    ============================================================ */
 
 const STAGES = ['Pending', 'Preparing', 'Ready'];
+const API_BASE_URL = 'https://vendor-kitchen-ift.vercel.app';
 const SITE_ORIGIN = 'https://vendor-kitchen-ift.vercel.app';
 
+class ApiError extends Error {
+  constructor(message, { status = 0, isNetworkError = false, kind = 'unknown', url = '', cause = null } = {}) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.isNetworkError = isNetworkError;
+    this.kind = kind; // 'network_or_cors' | 'timeout' | 'http' | 'invalid_json' | 'unknown'
+    this.url = url;
+    this.cause = cause;
+  }
+}
+
 async function api(path, options = {}) {
-  const res = await fetch(path, {
-    ...options,
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-  });
+  const url = /^https?:\/\//i.test(path) ? path : `${API_BASE_URL}${path}`;
+  const method = (options.method || 'GET').toUpperCase();
+  const timeoutMs = options.timeoutMs || 10000;
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
+  let res;
+  try {
+    res = await fetch(url, {
+      ...options,
+      method,
+      ...(controller ? { signal: controller.signal } : {}),
+      headers: {
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.headers || {}),
+      },
+    });
+  } catch (err) {
+    console.error(`[API ${method} ${url}] fetch failed:`, err);
+    if (err && err.name === 'AbortError') {
+      throw new ApiError(
+        `Request to ${url} timed out after ${Math.round(timeoutMs / 1000)}s. Confirm the backend at ${API_BASE_URL} is reachable and responding.`,
+        { status: 0, isNetworkError: true, kind: 'timeout', url, cause: err }
+      );
+    }
+    throw new ApiError(
+      `Cannot connect to ${url}. Because browsers do not expose whether a failed fetch is a network outage or a CORS block, check two things: (1) ${API_BASE_URL} is reachable, and (2) it sends Access-Control-Allow-Origin for ${location.origin || 'this page'}. See DevTools → Console/Network for details.`,
+      { status: 0, isNetworkError: true, kind: 'network_or_cors', url, cause: err }
+    );
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+
+  const rawText = await res.text();
   let data = null;
-  try { data = await res.json(); } catch { /* empty response */ }
-  if (!res.ok) throw new Error((data && data.error) || `Request failed (${res.status})`);
+  let parseFailed = false;
+  if (rawText) {
+    try {
+      data = JSON.parse(rawText);
+    } catch (err) {
+      parseFailed = true;
+      console.error(`[API ${method} ${url}] invalid JSON response:`, err);
+    }
+  }
+
+  if (!res.ok) {
+    const serverMessage = data && (data.error || data.message);
+    throw new ApiError(
+      serverMessage || `Server responded with HTTP ${res.status}${res.statusText ? ` ${res.statusText}` : ''} on ${method} ${url}.`,
+      { status: res.status, isNetworkError: false, kind: 'http', url }
+    );
+  }
+
+  if (parseFailed) {
+    throw new ApiError(
+      `Server at ${url} returned HTTP ${res.status} with non-JSON content.`,
+      { status: res.status, isNetworkError: false, kind: 'invalid_json', url }
+    );
+  }
+
   return data;
 }
 
 function formatMoney(value) {
-  return '$' + Number(value || 0).toFixed(2);
+  return '₦' + Number(value || 0).toLocaleString('en-NG', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 function parseDate(value) {
@@ -74,8 +143,8 @@ function emptyRow(colspan, icon, message) {
 
 function statusBadge(status) {
   const badge = document.createElement('span');
-  badge.className = `status-badge ${String(status).toLowerCase()}`;
-  badge.textContent = status;
+  badge.className = `status-badge ${String(status || '').toLowerCase()}`;
+  badge.textContent = status || 'Unknown';
   return badge;
 }
 
@@ -105,7 +174,7 @@ function showToast(message, type = 'success') {
   toast.className = `toast ${type}`;
   toast.textContent = message;
   container.appendChild(toast);
-  setTimeout(() => toast.remove(), 3400);
+  setTimeout(() => toast.remove(), 3800);
 }
 
 function showError(message) {
@@ -171,14 +240,19 @@ function applyTheme(theme) {
   const tagline = localStorage.getItem('vk.tagline') || 'Control center';
   document.querySelectorAll('[data-brand-name]').forEach((el) => { el.textContent = name; });
   document.querySelectorAll('[data-brand-tagline]').forEach((el) => { el.textContent = tagline; });
+  document.querySelectorAll('[data-api-host]').forEach((el) => { el.textContent = `API · ${API_BASE_URL.replace(/^https?:\/\//, '')}`; });
 
-  const hostLabel = location.host && !location.protocol.startsWith('file')
-    ? location.host
-    : 'vendor-kitchen-ift.vercel.app';
-  document.querySelectorAll('[data-api-host]').forEach((el) => { el.textContent = `API · ${hostLabel}`; });
+  const themeBtn = document.getElementById('themeToggleBtn');
+  if (themeBtn && !themeBtn.dataset.bound) {
+    themeBtn.dataset.bound = '1';
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+    });
+  }
 })();
 
-/* ---------- Mobile navigation ---------- */
+/* ---------- Mobile navigation (vendor sidebar pages) ---------- */
 (function initNavigation() {
   const toggle = document.getElementById('navToggle');
   const sidebar = document.getElementById('sidebar');
@@ -194,7 +268,7 @@ function applyTheme(theme) {
   sidebar.querySelectorAll('.nav a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
 })();
 
-/* ---------- Sidebar clock ---------- */
+/* ---------- Sidebar clock (vendor pages) ---------- */
 (function startClock() {
   const el = document.getElementById('clock');
   if (!el) return;

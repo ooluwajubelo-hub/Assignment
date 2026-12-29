@@ -3,18 +3,180 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=order-status.html">
-  <title>Order Status — Vendor Kitchen</title>
+  <title>Order Food — Vendor Kitchen</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body style="display:grid;place-items:center;min-height:100vh;padding:24px;">
-  <section class="card" style="max-width:420px;text-align:center;margin:0;">
-    <div class="brand-mark" style="margin:0 auto 14px;">🍳</div>
-    <h1 style="font-size:22px;margin-bottom:6px;">Vendor Kitchen</h1>
-    <p class="hint" style="margin-bottom:18px;">Opening Order Status…</p>
-    <a class="btn btn-primary" href="order-status.html">Open Order Status →</a>
-  </section>
-  <script>location.replace('order-status.html' + location.search + location.hash);</script>
+<body>
+  <header class="customer-header">
+    <div class="customer-header-inner">
+      <a href="index.html" class="customer-brand">
+        <div class="brand-mark">🍳</div>
+        <div>
+          <div class="customer-brand-name" data-brand-name>Vendor Kitchen</div>
+          <div class="customer-brand-sub">Customer ordering</div>
+        </div>
+      </a>
+      <nav class="customer-nav" aria-label="Customer navigation">
+        <a href="index.html" class="active"><span>🍽️</span>Order Menu</a>
+        <a href="order-status.html"><span>📍</span>Track Order</a>
+      </nav>
+      <div class="customer-header-actions">
+        <button class="btn btn-secondary theme-mini" type="button" id="themeToggleBtn" aria-label="Toggle theme">☾ Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="customer-main">
+    <section class="customer-hero">
+      <div class="customer-hero-copy">
+        <div class="hero-eyebrow">Fresh from the kitchen</div>
+        <h1>Order your meal in seconds</h1>
+        <p>Browse today's available menu, place your order, and track every step from Pending to Ready with your Order ID.</p>
+      </div>
+      <div class="customer-hero-badge" id="menuConnectionBadge">
+        <span class="pulse" id="menuStatusDot"></span>
+        <span id="menuStatusText">Loading menu…</span>
+      </div>
+    </section>
+
+    <div id="menuErrorArea" hidden></div>
+
+    <!-- Prominent Order Confirmation Receipt (shown after POST /api/orders succeeds) -->
+    <section class="receipt-card" id="orderReceipt" hidden aria-live="polite">
+      <div class="receipt-head">
+        <div>
+          <div class="hero-eyebrow" style="color:rgba(255,255,255,.88)">Order confirmed</div>
+          <h2 style="margin:6px 0 4px;font-size:22px;font-weight:800;color:#fff">Thank you! Your order is in the kitchen.</h2>
+          <p style="margin:0;font-size:13px;opacity:.9">Save your Order ID below so you can track live progress anytime.</p>
+        </div>
+        <div class="receipt-id-box">
+          <div>
+            <span>Order ID</span>
+            <strong id="receiptOrderId">#—</strong>
+          </div>
+          <button class="hero-btn" type="button" id="copyOrderIdBtn">Copy</button>
+        </div>
+      </div>
+      <div class="receipt-body">
+        <div class="detail-grid">
+          <div class="detail-item"><span>Customer</span><strong id="receiptCustomer">—</strong></div>
+          <div class="detail-item"><span>Meal</span><strong id="receiptMeal">—</strong></div>
+          <div class="detail-item"><span>Quantity</span><strong id="receiptQty">—</strong></div>
+          <div class="detail-item"><span>Total price</span><strong id="receiptTotal">—</strong></div>
+          <div class="detail-item"><span>Status</span><strong id="receiptStatus">—</strong></div>
+          <div class="detail-item"><span>Next step</span><strong>Track with Order ID</strong></div>
+        </div>
+        <div class="receipt-actions">
+          <a class="btn btn-primary" id="trackOrderLink" href="order-status.html">📍 Track This Order →</a>
+          <button class="btn btn-secondary" type="button" id="placeAnotherBtn">Place another order</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="customer-layout" style="margin-top:22px">
+      <!-- Dynamic Menu Column -->
+      <section class="card" style="margin-bottom:0">
+        <div class="card-head">
+          <div>
+            <h2>Available Menu</h2>
+            <p class="hint" id="menuSubtitle">Fetching available meals from the kitchen…</p>
+          </div>
+          <button class="btn btn-secondary btn-small" type="button" id="reloadMenuBtn">↻ Refresh menu</button>
+        </div>
+
+        <div class="menu-grid" id="menuGrid" aria-live="polite">
+          <div class="skeleton-card">
+            <div class="skeleton" style="width:70%;height:16px"></div>
+            <div class="skeleton" style="width:45%"></div>
+            <div class="skeleton" style="width:100%;height:26px"></div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skeleton" style="width:65%;height:16px"></div>
+            <div class="skeleton" style="width:40%"></div>
+            <div class="skeleton" style="width:100%;height:26px"></div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skeleton" style="width:75%;height:16px"></div>
+            <div class="skeleton" style="width:50%"></div>
+            <div class="skeleton" style="width:100%;height:26px"></div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skeleton" style="width:60%;height:16px"></div>
+            <div class="skeleton" style="width:45%"></div>
+            <div class="skeleton" style="width:100%;height:26px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Customer Order Form Column -->
+      <section class="card sticky-card" style="margin-bottom:0">
+        <div class="card-head">
+          <div>
+            <h2>Place Your Order</h2>
+            <p class="hint">Fill in your details and submit directly to the kitchen.</p>
+          </div>
+        </div>
+
+        <div id="orderFormError" class="api-alert" hidden role="alert">
+          <span class="alert-icon">⚠️</span>
+          <div>
+            <strong>Could not place order</strong>
+            <p id="orderFormErrorText" style="margin-bottom:0">—</p>
+          </div>
+        </div>
+
+        <form class="order-form" id="orderForm" novalidate>
+          <div class="field">
+            <label for="customerName">Customer Name</label>
+            <input id="customerName" name="customer_name" type="text" maxlength="80" autocomplete="name" placeholder="e.g. Chidi" required>
+            <div class="field-error" id="customerNameError" hidden></div>
+          </div>
+
+          <div class="field">
+            <label for="mealSelect">Select Meal</label>
+            <select id="mealSelect" name="item_id" required disabled>
+              <option value="">Loading available meals…</option>
+            </select>
+            <div class="field-error" id="mealSelectError" hidden></div>
+          </div>
+
+          <div class="field">
+            <label for="quantityInput">Quantity</label>
+            <div class="qty-stepper">
+              <button class="qty-btn" type="button" id="qtyMinus" aria-label="Decrease quantity">−</button>
+              <input id="quantityInput" name="quantity" type="number" min="1" max="99" step="1" value="1" required>
+              <button class="qty-btn" type="button" id="qtyPlus" aria-label="Increase quantity">+</button>
+            </div>
+            <div class="field-error" id="quantityError" hidden></div>
+          </div>
+
+          <div class="estimate-box">
+            <div>
+              <span>Estimated total</span>
+              <div class="hint" id="estimateBreakdown" style="font-size:11px">Select a meal to see price</div>
+            </div>
+            <strong id="estimateTotal">—</strong>
+          </div>
+
+          <button class="btn btn-primary btn-full" type="submit" id="submitOrderBtn" disabled>
+            Place Order →
+          </button>
+          <p class="hint" style="text-align:center;font-size:11.5px">
+            Final total price and Order ID are confirmed by the kitchen API.
+          </p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="customer-footer">
+    <span><strong data-brand-name>Vendor Kitchen</strong> · Fresh meals made to order</span>
+    <span data-api-host>API · vendor-kitchen-ift.vercel.app</span>
+  </footer>
+
+  <div id="toasts"></div>
+  <script src="common.js"></script>
+  <script src="menu.js"></script>
 </body>
 </html>

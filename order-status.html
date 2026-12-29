@@ -3,286 +3,145 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Order Status — Vendor Kitchen</title>
+  <title>Track Order — Vendor Kitchen</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="topbar-mobile">
-    <button class="mobile-toggle" id="navToggle" aria-label="Open navigation">☰</button>
-    <span class="mobile-title">Order Status</span>
-  </div>
-  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <div class="brand">
+  <header class="customer-header">
+    <div class="customer-header-inner">
+      <a href="index.html" class="customer-brand">
         <div class="brand-mark">🍳</div>
         <div>
-          <div class="brand-name" data-brand-name>Vendor Kitchen</div>
-          <div class="brand-sub" data-brand-tagline>Control center</div>
+          <div class="customer-brand-name" data-brand-name>Vendor Kitchen</div>
+          <div class="customer-brand-sub">Customer ordering</div>
         </div>
-      </div>
-      <div class="nav-label">Workspace</div>
-      <nav class="nav">
-        <a href="https://vendor-kitchen-ift.vercel.app/"><span class="icon">📊</span>Overview</a>
-        <a href="https://vendor-kitchen-ift.vercel.app/menu"><span class="icon">🍽️</span>Menu Manager</a>
-        <a href="https://vendor-kitchen-ift.vercel.app/orders"><span class="icon">🔥</span>Kitchen Orders</a>
-        <a href="order-status.html" class="active"><span class="icon">📍</span>Order Status</a>
-        <a href="https://vendor-kitchen-ift.vercel.app/analytics"><span class="icon">📈</span>Analytics</a>
-        <a href="https://vendor-kitchen-ift.vercel.app/settings"><span class="icon">⚙️</span>Settings</a>
+      </a>
+      <nav class="customer-nav" aria-label="Customer navigation">
+        <a href="index.html"><span>🍽️</span>Order Menu</a>
+        <a href="order-status.html" class="active"><span>📍</span>Track Order</a>
       </nav>
-      <div class="sidebar-foot">
-        <div class="status-line"><span class="pulse" id="liveDot"></span><span id="sidebarStatus">System online</span></div>
-        <div class="clock" id="clock">--:--</div>
-        <div class="foot-note" data-api-host>API · vendor-kitchen-ift.vercel.app</div>
-      </div>
-    </aside>
-
-    <main class="main">
-      <div class="content">
-        <div id="errorBanner" class="error-banner"></div>
-
-        <div class="mode-banner" id="modeBanner" hidden>
-          <span id="modeBannerText"><strong>Preview mode</strong> — showing sample orders from the live Vendor Kitchen menu because no live orders are currently active.</span>
-          <div class="mode-actions">
-            <button class="btn btn-secondary btn-small" type="button" id="toggleModeBtn">Check live API</button>
-          </div>
-        </div>
-
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Order Tracking</div>
-            <h1>Order Status</h1>
-            <p class="subtitle">Track every order live from kitchen receipt to pickup.</p>
-          </div>
-          <div class="head-actions">
-            <span class="chip"><span class="pulse" id="headerDot"></span><span id="liveText">Live · auto-refresh</span></span>
-            <button class="btn btn-secondary theme-mini" type="button" id="themeToggleBtn" aria-label="Toggle theme">☾ Dark</button>
-            <button class="btn btn-secondary" type="button" id="refreshBtn">↻ Refresh</button>
-            <a class="btn btn-primary" href="https://vendor-kitchen-ift.vercel.app/orders">Open queue →</a>
-          </div>
-        </div>
-
-        <!-- Order Lookup -->
-        <section class="card lookup-card">
-          <div class="lookup-copy">
-            <h2>Find an order</h2>
-            <p class="hint">Enter an order number or customer name to inspect its live progress.</p>
-          </div>
-          <form class="lookup-form" id="lookupForm">
-            <div class="search-box">
-              <input id="lookupInput" type="search" placeholder="e.g. #1042 or Maya…" aria-label="Find order by ID or customer">
-            </div>
-            <button class="btn btn-primary" type="submit">Track →</button>
-          </form>
-        </section>
-
-        <!-- Featured Hero Order Card -->
-        <section class="hero-card state-idle" id="heroTracker">
-          <div class="hero-top-row">
-            <div class="hero-eyebrow" id="heroOrderEyebrow">Active order</div>
-            <span class="hero-status-pill" id="heroStatusPill">
-              <span class="dot-live"></span>
-              <span id="heroStatusLabel">Loading…</span>
-            </span>
-          </div>
-          <div class="hero-value" id="heroStatusTitle">Checking orders…</div>
-          <div class="hero-sub" id="heroStatusSub">Connecting to Vendor Kitchen to fetch live ticket progress.</div>
-          <div class="hero-split">
-            <div><span>Customer</span><strong id="heroCustomer">—</strong></div>
-            <div><span>Item</span><strong id="heroItem">—</strong></div>
-            <div><span>Quantity</span><strong id="heroQty">—</strong></div>
-            <div><span>Total</span><strong id="heroTotal">—</strong></div>
-            <div><span>Placed</span><strong id="heroPlaced">—</strong></div>
-          </div>
-          <div class="hero-actions">
-            <button class="hero-btn solid" type="button" id="heroAdvanceBtn" disabled>Next stage →</button>
-            <button class="hero-btn" type="button" id="copyLinkBtn">🔗 Copy tracking link</button>
-            <button class="hero-btn" type="button" id="heroDetailsBtn">📋 Full details</button>
-          </div>
-        </section>
-
-        <!-- Horizontal 3-Stage Stepper -->
-        <section class="card">
-          <div class="card-head">
-            <div>
-              <h2>Live progress</h2>
-              <p class="hint" id="stepperHint">Select any order below to follow its kitchen stage.</p>
-            </div>
-            <span class="chip" id="stepperChip">Order —</span>
-          </div>
-          <div class="stepper" id="orderStepper"></div>
-        </section>
-
-        <!-- KPI Stats Row (exact site style) -->
-        <div class="stats">
-          <div class="stat pending"><div class="icon">⏳</div><div class="value" id="countPending">0</div><div class="label">Pending</div><div class="delta">Awaiting the kitchen</div></div>
-          <div class="stat preparing"><div class="icon">🍳</div><div class="value" id="countPreparing">0</div><div class="label">Preparing</div><div class="delta">On the line</div></div>
-          <div class="stat ready"><div class="icon">✅</div><div class="value" id="countReady">0</div><div class="label">Ready</div><div class="delta">Waiting for pickup</div></div>
-          <div class="stat total"><div class="icon">📋</div><div class="value" id="countTotal">0</div><div class="label">Total orders</div><div class="delta" id="totalDelta">Active feed</div></div>
-        </div>
-
-        <!-- 2-Col Visual Analytics + Active Order Timeline -->
-        <div class="grid-2">
-          <section class="card">
-            <div class="card-head">
-              <div>
-                <h2>Order pipeline</h2>
-                <p class="hint">Where every ticket stands right now.</p>
-              </div>
-              <span class="chip" id="completionChip">0% ready</span>
-            </div>
-            <div class="pipeline">
-              <div class="pipeline-step pending">
-                <div class="step-count" id="pipePending">0</div>
-                <div class="step-name">Pending</div>
-                <div class="step-bar"><i id="barPending" style="width:0%"></i></div>
-              </div>
-              <div class="pipeline-step preparing">
-                <div class="step-count" id="pipePreparing">0</div>
-                <div class="step-name">Preparing</div>
-                <div class="step-bar"><i id="barPreparing" style="width:0%"></i></div>
-              </div>
-              <div class="pipeline-step ready">
-                <div class="step-count" id="pipeReady">0</div>
-                <div class="step-name">Ready</div>
-                <div class="step-bar"><i id="barReady" style="width:0%"></i></div>
-              </div>
-            </div>
-
-            <div class="divider-line"></div>
-
-            <h3>Status distribution</h3>
-            <p class="hint">Share of orders across each stage.</p>
-            <div class="donut-wrap" style="margin-top:16px">
-              <div class="donut" id="distributionDonut" style="--p1:0%;--p2:0%">
-                <div class="donut-center"><strong id="donutTotal">0</strong><span>orders</span></div>
-              </div>
-              <div class="legend">
-                <div class="legend-item"><i style="background:var(--amber)"></i><span>Pending</span><strong id="legendPending">0</strong></div>
-                <div class="legend-item"><i style="background:var(--blue)"></i><span>Preparing</span><strong id="legendPreparing">0</strong></div>
-                <div class="legend-item"><i style="background:var(--green)"></i><span>Ready</span><strong id="legendReady">0</strong></div>
-              </div>
-            </div>
-          </section>
-
-          <section class="card">
-            <div class="card-head">
-              <div>
-                <h2 id="sideCardTitle">Ticket timeline</h2>
-                <p class="hint" id="sideCardSubtitle">Step-by-step history for the tracked order.</p>
-              </div>
-              <span id="sideCardBadge"></span>
-            </div>
-            <div class="detail-grid" style="margin-bottom:20px">
-              <div class="detail-item"><span>Order ID</span><strong id="sideOrderId">—</strong></div>
-              <div class="detail-item"><span>Customer</span><strong id="sideCustomer">—</strong></div>
-              <div class="detail-item"><span>Meal</span><strong id="sideItem">—</strong></div>
-              <div class="detail-item"><span>Order total</span><strong id="sideTotal">—</strong></div>
-            </div>
-            <p class="section-title">Stage history</p>
-            <div class="timeline" id="sideTimeline"></div>
-            <div style="margin-top:20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap">
-              <span class="hint" id="sideControlLabel">Update stage</span>
-              <div class="status-control" id="sideStatusControl"></div>
-            </div>
-          </section>
-        </div>
-
-        <!-- Tracked Orders Table -->
-        <section class="card">
-          <div class="card-head">
-            <div>
-              <h2>All orders</h2>
-              <p class="hint">Click any row to load it in the live tracker above.</p>
-            </div>
-            <button class="btn btn-secondary btn-small" id="tableModeBtn" type="button">Use sample preview</button>
-          </div>
-          <div class="toolbar">
-            <div class="search-box">
-              <input id="orderSearch" type="search" placeholder="Search customer, item or #id…" aria-label="Search orders">
-            </div>
-            <div class="filter-group" id="orderFilters">
-              <button class="filter-btn active" type="button" data-filter="all">All</button>
-              <button class="filter-btn" type="button" data-filter="Pending">Pending</button>
-              <button class="filter-btn" type="button" data-filter="Preparing">Preparing</button>
-              <button class="filter-btn" type="button" data-filter="Ready">Ready</button>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Order</th>
-                  <th>Customer</th>
-                  <th>Item</th>
-                  <th>Qty</th>
-                  <th>Total</th>
-                  <th>Status</th>
-                  <th>Placed</th>
-                  <th style="text-align:right">Action</th>
-                </tr>
-              </thead>
-              <tbody id="ordersBody">
-                <tr>
-                  <td><div class="skeleton" style="width:70%"></div></td>
-                  <td><div class="skeleton" style="width:80%"></div></td>
-                  <td><div class="skeleton" style="width:75%"></div></td>
-                  <td><div class="skeleton" style="width:40%"></div></td>
-                  <td><div class="skeleton" style="width:65%"></div></td>
-                  <td><div class="skeleton" style="width:80%"></div></td>
-                  <td><div class="skeleton" style="width:85%"></div></td>
-                  <td><div class="skeleton" style="width:90%"></div></td>
-                </tr>
-                <tr>
-                  <td><div class="skeleton" style="width:60%"></div></td>
-                  <td><div class="skeleton" style="width:70%"></div></td>
-                  <td><div class="skeleton" style="width:65%"></div></td>
-                  <td><div class="skeleton" style="width:45%"></div></td>
-                  <td><div class="skeleton" style="width:55%"></div></td>
-                  <td><div class="skeleton" style="width:70%"></div></td>
-                  <td><div class="skeleton" style="width:75%"></div></td>
-                  <td><div class="skeleton" style="width:80%"></div></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-    </main>
-  </div>
-
-  <!-- Order Detail Modal (exact site modal structure) -->
-  <div class="modal-backdrop" id="detailModal" hidden>
-    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
-      <div class="modal-head">
-        <div>
-          <h3 id="detailTitle">Order details</h3>
-          <p class="hint" id="detailSubtitle">—</p>
-        </div>
-        <button class="icon-btn" type="button" data-close aria-label="Close">×</button>
-      </div>
-      <div class="modal-body">
-        <div class="detail-grid">
-          <div class="detail-item"><span>Customer</span><strong id="detailCustomer">—</strong></div>
-          <div class="detail-item"><span>Item</span><strong id="detailItem">—</strong></div>
-          <div class="detail-item"><span>Quantity</span><strong id="detailQty">—</strong></div>
-          <div class="detail-item"><span>Total</span><strong id="detailTotal">—</strong></div>
-          <div class="detail-item"><span>Placed</span><strong id="detailPlaced">—</strong></div>
-          <div class="detail-item"><span>Status</span><strong id="detailStatus">—</strong></div>
-        </div>
-        <p class="section-title" style="margin-top:24px">Progress</p>
-        <div class="timeline" id="detailTimeline"></div>
-        <p class="section-title" style="margin-top:22px">Change status</p>
-        <div class="status-control" id="detailStatusControl"></div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn btn-secondary" type="button" data-close>Close</button>
-        <button class="btn btn-primary" type="button" id="detailAdvance">Next stage →</button>
+      <div class="customer-header-actions">
+        <button class="btn btn-secondary theme-mini" type="button" id="themeToggleBtn" aria-label="Toggle theme">☾ Dark</button>
       </div>
     </div>
-  </div>
+  </header>
+
+  <main class="customer-main narrow">
+    <div class="page-head" style="margin-bottom:20px">
+      <div>
+        <div class="eyebrow">Order Tracking</div>
+        <h1>Track Your Order</h1>
+        <p class="subtitle">Enter your Order ID to check live progress from the kitchen.</p>
+      </div>
+      <div class="head-actions">
+        <a class="btn btn-secondary" href="index.html">← Back to Menu</a>
+      </div>
+    </div>
+
+    <!-- Order ID Lookup Card -->
+    <section class="card">
+      <h2 style="margin-bottom:4px">Find your order</h2>
+      <p class="hint" style="margin-bottom:16px">Your Order ID was shown right after you placed your order (for example: <strong>12</strong>).</p>
+
+      <form class="tracker-lookup-form" id="lookupForm" novalidate>
+        <input
+          id="orderIdInput"
+          type="text"
+          inputmode="numeric"
+          placeholder="Enter Order ID (e.g. 12)"
+          aria-label="Order ID"
+          required
+        >
+        <button class="btn btn-primary" type="submit" id="checkStatusBtn">Check Status</button>
+      </form>
+      <div class="field-error" id="orderIdError" hidden></div>
+
+      <div class="status-summary-grid" aria-label="Status guide">
+        <div class="status-legend-card pending">
+          <div class="legend-emoji">⏳</div>
+          <div><strong>Pending</strong><span>Order received</span></div>
+        </div>
+        <div class="status-legend-card preparing">
+          <div class="legend-emoji">🍳</div>
+          <div><strong>Preparing</strong><span>Cooking now</span></div>
+        </div>
+        <div class="status-legend-card ready">
+          <div class="legend-emoji">✅</div>
+          <div><strong>Ready</strong><span>Ready for pickup</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error Card (for 404 / unreachable backend / errors) -->
+    <div id="trackerErrorArea" hidden aria-live="assertive"></div>
+
+    <!-- Loading Skeleton -->
+    <section class="card" id="trackerLoading" hidden aria-live="polite">
+      <div class="skeleton" style="width:35%;height:14px;margin-bottom:12px"></div>
+      <div class="skeleton" style="width:55%;height:34px;margin-bottom:18px"></div>
+      <div class="skeleton" style="width:100%;height:70px;border-radius:12px"></div>
+    </section>
+
+    <!-- Retrieved Order Result -->
+    <div id="orderResult" hidden aria-live="polite">
+      <section class="hero-card state-idle" id="statusHero">
+        <div class="hero-top-row">
+          <div class="hero-eyebrow" id="heroOrderEyebrow">Order #—</div>
+          <span class="hero-status-pill" id="heroStatusPill">
+            <span class="dot-live"></span>
+            <span id="heroStatusBadgeText">—</span>
+          </span>
+        </div>
+        <div class="hero-value" id="heroStatusTitle">—</div>
+        <div class="hero-sub" id="heroStatusSub">—</div>
+        <div class="hero-split">
+          <div><span>Customer</span><strong id="heroCustomer">—</strong></div>
+          <div><span>Meal</span><strong id="heroMeal">—</strong></div>
+          <div><span>Quantity</span><strong id="heroQty">—</strong></div>
+          <div><span>Total</span><strong id="heroTotal">—</strong></div>
+        </div>
+        <div class="hero-actions">
+          <button class="hero-btn solid" type="button" id="refreshStatusBtn">↻ Refresh status</button>
+          <a class="hero-btn" href="index.html">🍽️ Order another meal</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Order Progress</h2>
+            <p class="hint" id="stepperHint">Live status from Vendor Kitchen.</p>
+          </div>
+          <span id="orderStatusBadge"></span>
+        </div>
+        <div class="stepper" id="orderStepper"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Order Details</h2>
+            <p class="hint">Confirmed details returned by the kitchen API.</p>
+          </div>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-item"><span>Order ID</span><strong id="detailOrderId">—</strong></div>
+          <div class="detail-item"><span>Customer Name</span><strong id="detailCustomer">—</strong></div>
+          <div class="detail-item"><span>Meal</span><strong id="detailMeal">—</strong></div>
+          <div class="detail-item"><span>Quantity</span><strong id="detailQty">—</strong></div>
+          <div class="detail-item"><span>Total Price</span><strong id="detailTotal">—</strong></div>
+          <div class="detail-item"><span>Status</span><strong id="detailStatus">—</strong></div>
+          <div class="detail-item" id="detailPlacedWrap" hidden><span>Placed</span><strong id="detailPlaced">—</strong></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="customer-footer">
+    <span><strong data-brand-name>Vendor Kitchen</strong> · Fresh meals made to order</span>
+    <span data-api-host>API · vendor-kitchen-ift.vercel.app</span>
+  </footer>
 
   <div id="toasts"></div>
   <script src="common.js"></script>
