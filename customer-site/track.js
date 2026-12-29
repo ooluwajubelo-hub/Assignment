@@ -1,9 +1,10 @@
 'use strict';
 
-const API_BASE_URL = 'https://vendor-kitchen-ift.vercel.app';
 const $ = (id) => document.getElementById(id);
 const stages = ['Pending', 'Preparing', 'Ready'];
 const money = (value) => `₦${Number(value || 0).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+let currentOrderId = null;
+let isFetching = false;
 
 function initTheme() {
   const saved = localStorage.getItem('vk.customer.theme') === 'dark' ? 'dark' : 'light';
@@ -36,10 +37,10 @@ async function trackOrder(event) {
     return;
   }
 
+  if (isFetching) return;
+  isFetching = true;
   try {
-    const response = await fetch(`${API_BASE_URL}/api/orders/${encodeURIComponent(id)}`, { headers: { Accept: 'application/json' } });
-    const data = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(data?.error || data?.message || `HTTP ${response.status}`);
+    const data = await api(`/api/orders/${encodeURIComponent(id)}`);
 
     $('trackedOrderId').textContent = `#${data.id || data.order_id || id}`;
     $('trackedCustomer').textContent = data.customer_name || '—';
@@ -48,9 +49,16 @@ async function trackOrder(event) {
     $('trackedTotal').textContent = data.total_price != null ? money(data.total_price) : '—';
     renderProgress(stages.includes(data.status) ? data.status : 'Pending');
     $('trackingResult').hidden = false;
+    $('trackingError').textContent = '';
+    currentOrderId = String(data.id || data.order_id || id);
   } catch (error) {
-    $('trackingResult').hidden = true;
-    $('trackingError').textContent = `Could not find order: ${error.message}`;
+    if (!$('trackingResult').hidden) {
+      $('trackingError').textContent = `Could not refresh order: ${error.message}`;
+    } else {
+      $('trackingError').textContent = `Could not find order: ${error.message}`;
+    }
+  } finally {
+    isFetching = false;
   }
 }
 
@@ -63,3 +71,7 @@ if (orderId) {
   $('orderId').value = orderId;
   trackOrder();
 }
+
+setInterval(() => {
+  if (currentOrderId && document.visibilityState === 'visible') trackOrder();
+}, 5000);

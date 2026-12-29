@@ -208,7 +208,7 @@ function parseOrderId(raw) {
   return { valid: true, id: Number(cleaned) };
 }
 
-async function checkOrderStatus(id, { silent = false } = {}) {
+async function checkOrderStatus(id, { silent = false, quiet = false } = {}) {
   if (isFetching) return;
 
   currentOrderId = id;
@@ -230,9 +230,9 @@ async function checkOrderStatus(id, { silent = false } = {}) {
     url.searchParams.delete('order');
     history.replaceState({}, '', url);
 
-    if (silent) showToast(`Order #${order.id} status refreshed`);
+    if (silent && !quiet) showToast(`Order #${order.id} status refreshed`);
   } catch (err) {
-    $('orderResult').hidden = true;
+    if (!silent) $('orderResult').hidden = true;
     if (err.status === 404) {
       showTrackerError(
         `Order #${id} not found`,
@@ -300,6 +300,12 @@ $('orderIdInput').addEventListener('input', () => {
 $('refreshStatusBtn').addEventListener('click', () => {
   if (currentOrderId != null) checkOrderStatus(currentOrderId, { silent: true });
 });
+
+setInterval(() => {
+  if (currentOrderId != null && document.visibilityState === 'visible' && !isFetching) {
+    checkOrderStatus(currentOrderId, { silent: true, quiet: true });
+  }
+}, 5000);
 
 /* Auto-lookup if opened with ?id=12 or legacy ?order=12 */
 (function initFromQuery() {

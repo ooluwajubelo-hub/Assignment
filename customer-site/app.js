@@ -1,6 +1,5 @@
 'use strict';
 
-const API_BASE_URL = 'https://vendor-kitchen-ift.vercel.app';
 const fallbackMenu = [
   { id: 101, name: 'Signature Jollof', price: 1800, category: 'Main', description: 'Smoky party-style rice with peppers and chef sauce.', is_available: true, icon: '🍚' },
   { id: 102, name: 'Herb Chicken Rice', price: 3200, category: 'Main', description: 'Charred chicken, fragrant rice and garden greens.', is_available: true, icon: '🍗' },
@@ -19,7 +18,6 @@ const state = {
   sort: 'recommended',
   cart: JSON.parse(localStorage.getItem('vk.customer.cart') || '[]'),
   favorites: new Set(JSON.parse(localStorage.getItem('vk.customer.favorites') || '[]')),
-  promoApplied: false,
   usingPreview: false
 };
 
@@ -41,9 +39,7 @@ function initTheme() {
 
 async function fetchMenu() {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/menu`, { headers: { Accept: 'application/json' } });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
+    const data = await api('/api/menu');
     if (!Array.isArray(data)) throw new Error('Invalid menu response');
     state.meals = data.filter((meal) => meal.is_available !== false);
   } catch (error) {
@@ -173,8 +169,7 @@ function updateQuantity(change) {
 }
 
 function updateTotal() {
-  const subtotal = state.selected ? Number(state.selected.price || 0) * state.quantity : 0;
-  const total = state.promoApplied ? subtotal * .9 : subtotal;
+  const total = state.selected ? Number(state.selected.price || 0) * state.quantity : 0;
   $('orderTotal').textContent = money(total);
   $('orderCount').textContent = `${state.selected ? state.quantity : 0} item${state.quantity === 1 || !state.selected ? '' : 's'}`;
 }
@@ -205,8 +200,7 @@ function saveCart() {
 }
 
 function cartSubtotal() {
-  const subtotal = state.cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1), 0);
-  return state.promoApplied ? subtotal * .9 : subtotal;
+  return state.cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1), 0);
 }
 
 function addToCart(meal, quantity) {
@@ -315,26 +309,30 @@ async function checkoutBag() {
   button.disabled = true;
   button.textContent = 'Sending bag…';
   let lastOrderId = null;
+  const submittedOrders = [];
 
   try {
-    for (const item of state.cart) {
-      const response = await fetch(`${API_BASE_URL}/api/orders`, {
+    for (const item of [...state.cart]) {
+      const data = await api('/api/orders', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           customer_name: name,
           item_id: Number(item.id),
           quantity: Number(item.quantity)
         })
       });
-      const data = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(data?.error || data?.message || `HTTP ${response.status}`);
-      lastOrderId = data.id || data.order_id || data.orderId || lastOrderId;
+      state.cart = state.cart.filter((entry) => Number(entry.id) !== Number(item.id));
+      saveCart();
+      updateCart();
+      const orderId = data.id || data.order_id || data.orderId;
+      if (orderId == null) {
+        submittedOrders.push(`${item.name} (ID missing)`);
+      } else {
+        lastOrderId = orderId;
+        submittedOrders.push(`#${orderId}`);
+      }
     }
 
-    state.cart = [];
-    saveCart();
-    updateCart();
     closeCart();
     showToast(lastOrderId ? `Bag checked out — Order #${lastOrderId}` : 'Bag checked out');
     if (lastOrderId) {
@@ -342,7 +340,9 @@ async function checkoutBag() {
       setTimeout(() => window.location.href = `track.html?id=${encodeURIComponent(lastOrderId)}`, 900);
     }
   } catch (error) {
-    $('cartMessage').textContent = `Could not checkout: ${error.message}`;
+    $('cartMessage').textContent = submittedOrders.length
+      ? `${submittedOrders.length} order(s) sent (${submittedOrders.join(', ')}). Remaining items were not submitted. ${error.message}`
+      : `Could not checkout: ${error.message}`;
   } finally {
     button.disabled = state.cart.length === 0;
     button.innerHTML = 'Checkout bag <span>→</span>';
@@ -377,20 +377,6 @@ function initMenu() {
   $('sortMeals').addEventListener('change', (event) => {
     state.sort = event.target.value;
     renderMenu();
-  });
-  $('applyPromo').addEventListener('click', () => {
-    const code = $('promoCode').value.trim().toUpperCase();
-    if (code === 'IFT10') {
-      state.promoApplied = true;
-      $('promoMessage').textContent = 'IFT10 applied — 10% off';
-      updateTotal();
-      updateCart();
-    } else {
-      state.promoApplied = false;
-      $('promoMessage').textContent = code ? 'Promo code not recognised' : 'Enter a promo code';
-      updateTotal();
-      updateCart();
-    }
   });
   document.querySelectorAll('.category').forEach((button) => {
     button.addEventListener('click', () => {

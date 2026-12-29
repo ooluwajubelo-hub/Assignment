@@ -99,7 +99,7 @@ let selectedOrderId = null;
 let searchTerm = '';
 let activeFilter = 'all';
 let isDemoMode = false;
-let userChoseLive = false;
+let isLoadingOrders = false;
 
 /* Uses central API_BASE_URL from common.js */
 
@@ -109,7 +109,7 @@ function getSelectedOrder() {
   return found || orders[0];
 }
 
-function setModeUi(demo, reason = '') {
+function setModeUi(demo, reason = '', connected = true) {
   isDemoMode = demo;
   const banner = $('modeBanner');
   const text = $('modeBannerText');
@@ -141,13 +141,15 @@ function setModeUi(demo, reason = '') {
     tableBtn.textContent = 'Use sample preview';
     liveDot.classList.remove('demo');
     headerDot.classList.remove('demo');
-    const active = document.visibilityState === 'visible';
+    const active = connected && document.visibilityState === 'visible';
     liveDot.classList.toggle('paused', !active);
     headerDot.classList.toggle('paused', !active);
-    liveText.textContent = active ? 'Live · auto-refresh' : 'Paused · tab inactive';
-    sidebarStatus.textContent = active ? 'System online' : 'Paused';
+    liveText.textContent = connected
+      ? (active ? 'Live · auto-refresh' : 'Paused · tab inactive')
+      : 'API unavailable · retrying';
+    sidebarStatus.textContent = connected ? (active ? 'System online' : 'Paused') : 'API unavailable';
     sideControlLabel.textContent = 'Update stage';
-    $('totalDelta').textContent = 'Live API feed';
+    $('totalDelta').textContent = connected ? 'Live API feed' : 'Connection unavailable';
   }
 }
 
@@ -537,38 +539,31 @@ function applyInitialQuerySelection() {
 }
 
 async function loadOrders(forceLive = false) {
-  if (forceLive) userChoseLive = true;
+  if (isLoadingOrders) return;
 
   if (isDemoMode && !forceLive) {
     renderAll();
     return;
   }
 
+  isLoadingOrders = true;
   try {
     const live = await api('/api/orders');
+    if (!Array.isArray(live)) throw new ApiError('The orders endpoint returned an unexpected response.');
     showError('');
 
-    if (Array.isArray(live) && live.length > 0) {
-      orders = live;
-      setModeUi(false);
-    } else if (userChoseLive) {
-      orders = [];
-      setModeUi(false);
-      showToast('Connected to live API · 0 active orders');
-    } else {
-      orders = buildSampleOrders();
-      setModeUi(true, 'live API returned 0 active orders, so sample orders from the real menu are shown.');
-    }
+    orders = live;
+    setModeUi(false);
+    if (!live.length && forceLive) showToast('Connected to live API · 0 active orders');
     applyInitialQuerySelection();
     renderAll();
   } catch (err) {
-    if (userChoseLive) {
-      showError(`Could not reach live API (${err.message}). Switched to preview mode.`);
-    }
-    orders = buildSampleOrders();
-    setModeUi(true, 'could not reach the live API from this browser context, showing sample orders instead.');
-    applyInitialQuerySelection();
+    orders = [];
+    setModeUi(false, '', false);
+    showError(`Could not reach the shared API (${err.message}). Retrying automatically.`);
     renderAll();
+  } finally {
+    isLoadingOrders = false;
   }
 }
 
@@ -648,7 +643,6 @@ $('tableModeBtn').addEventListener('click', () => {
     loadOrders(true);
   } else {
     orders = buildSampleOrders();
-    userChoseLive = false;
     setModeUi(true, 'showing sample orders from the live Vendor Kitchen menu.');
     applyInitialQuerySelection();
     renderAll();
@@ -660,7 +654,7 @@ setInterval(() => {
   if (document.visibilityState === 'visible' && !isDemoMode) {
     loadOrders(false);
   }
-}, 15000);
+}, 5000);
 
 document.addEventListener('visibilitychange', () => {
   if (isDemoMode) return;

@@ -6,21 +6,7 @@
    ============================================================ */
 
 const STAGES = ['Pending', 'Preparing', 'Ready'];
-const configuredApiBase = (
-  typeof window !== 'undefined' && (
-    window.IFT_API_BASE_URL ||
-    document.querySelector('meta[name="ift-api-base"]')?.content
-  )
-) || '';
-
-// Use same-origin API routes on Vercel to avoid browser CORS entirely.
-// Other static hosts (including GitHub Pages) can use an explicitly
-// configured hosted API or the default Vendor Kitchen API.
-const API_BASE_URL = (
-  typeof window !== 'undefined' && /\.vercel\.app$/.test(window.location.hostname)
-    ? window.location.origin
-    : (configuredApiBase || 'https://vendor-kitchen-ift.vercel.app')
-).replace(/\/+$/, '');
+const API_BASE_URL = window.IFT_API_BASE_URL;
 
 const SITE_ORIGIN = typeof window !== 'undefined'
   ? window.location.origin
