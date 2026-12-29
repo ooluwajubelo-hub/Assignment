@@ -2,12 +2,12 @@
 
 const API_BASE_URL = 'https://vendor-kitchen-ift.vercel.app';
 const fallbackMenu = [
-  { id: 101, name: 'Jollof Rice', price: 1800, category: 'Main', description: 'Smoky party-style rice with rich tomato sauce.', is_available: true, icon: '🍚' },
-  { id: 102, name: 'Chicken & Rice', price: 3200, category: 'Main', description: 'Grilled chicken, fragrant rice and house salad.', is_available: true, icon: '🍗' },
-  { id: 103, name: 'Beef Pasta', price: 2800, category: 'Main', description: 'Seasoned beef pasta finished with herbs.', is_available: true, icon: '🍝' },
-  { id: 104, name: 'Plantain', price: 900, category: 'Side', description: 'Sweet caramelized plantain slices.', is_available: true, icon: '🍌' },
-  { id: 105, name: 'Coleslaw', price: 700, category: 'Side', description: 'Fresh crisp salad with creamy dressing.', is_available: true, icon: '🥗' },
-  { id: 106, name: 'Fresh Juice', price: 1200, category: 'Drink', description: 'Chilled house-made fruit juice.', is_available: true, icon: '🥤' }
+  { id: 101, name: 'Signature Jollof', price: 1800, category: 'Main', description: 'Smoky party-style rice with peppers and chef sauce.', is_available: true, icon: '🍚' },
+  { id: 102, name: 'Herb Chicken Rice', price: 3200, category: 'Main', description: 'Charred chicken, fragrant rice and garden greens.', is_available: true, icon: '🍗' },
+  { id: 103, name: 'Creamy Beef Pasta', price: 2800, category: 'Main', description: 'Slow-cooked beef, herbs and silky tomato sauce.', is_available: true, icon: '🍝' },
+  { id: 104, name: 'Sweet Plantain', price: 900, category: 'Side', description: 'Golden caramelized plantain with a soft centre.', is_available: true, icon: '🍌' },
+  { id: 105, name: 'Kitchen Slaw', price: 700, category: 'Side', description: 'Fresh crunch, herbs and creamy house dressing.', is_available: true, icon: '🥗' },
+  { id: 106, name: 'Citrus Cooler', price: 1200, category: 'Drink', description: 'Chilled fresh fruit with a bright citrus finish.', is_available: true, icon: '🥤' }
 ];
 
 const state = {
@@ -87,7 +87,7 @@ function renderMenu() {
     card.setAttribute('aria-pressed', state.selected?.id === meal.id ? 'true' : 'false');
     card.innerHTML = `
       <div class="meal-card-head">
-        <span class="meal-icon">${meal.icon || '🍽️'}</span>
+        <span class="meal-icon">${mealVisual(meal)}</span>
         <div>
           <h3>${escapeHtml(meal.name)}</h3>
           <p>${escapeHtml(meal.description || 'Freshly prepared by the kitchen.')}</p>
@@ -116,6 +116,20 @@ function escapeHtml(value) {
   return node.innerHTML;
 }
 
+function mealVisual(meal) {
+  if (meal.icon) return meal.icon;
+  if (meal.image) {
+    return `<img src="${escapeHtml(meal.image)}" alt="${escapeHtml(meal.name)}" loading="lazy">`;
+  }
+  const text = `${meal.name || ''} ${meal.description || ''}`.toLowerCase();
+  if (/chicken|meat|beef|fish/.test(text)) return '🍗';
+  if (/pasta|noodle|spaghetti/.test(text)) return '🍝';
+  if (/rice|jollof|pilaf/.test(text)) return '🍚';
+  if (/juice|drink|water|tea|coffee/.test(text)) return '🥤';
+  if (/plantain|side|salad|vegetable/.test(text)) return '🥗';
+  return '🍽️';
+}
+
 function selectMeal(meal) {
   state.selected = meal;
   state.quantity = 1;
@@ -123,7 +137,7 @@ function selectMeal(meal) {
   $('placeOrderButton').disabled = false;
   $('selectedMeal').className = 'selected-meal';
   $('selectedMeal').innerHTML = `
-    <span class="meal-icon">${meal.icon || '🍽️'}</span>
+    <span class="meal-icon">${mealVisual(meal)}</span>
     <div><strong>${escapeHtml(meal.name)}</strong><span>${money(meal.price)} each</span></div>
   `;
   updateTotal();

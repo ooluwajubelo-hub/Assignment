@@ -10,7 +10,7 @@
 <body>
   <header class="site-header">
     <a class="brand" href="./" aria-label="Vendor Kitchen home">
-      <span class="brand-mark">VK</span>
+      <span class="brand-mark"><span>VK</span></span>
       <span>
         <strong>Vendor Kitchen</strong>
         <small>Made fresh for you</small>
@@ -28,16 +28,38 @@
   <main>
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">Fresh from the kitchen</p>
-        <h1>Good food,<br>made for you.</h1>
-        <p class="hero-text">Choose a meal, place your order, and follow it from the kitchen to ready.</p>
-        <a class="hero-button" href="#menu">Explore menu <span>→</span></a>
+        <div class="hero-kicker"><span></span> Freshly prepared today</div>
+        <h1>Comfort food,<br><em>made beautifully.</em></h1>
+        <p class="hero-text">Discover the day’s best dishes, crafted with care and delivered straight from our kitchen.</p>
+        <div class="hero-actions">
+          <a class="hero-button" href="#menu">Explore menu <span>↗</span></a>
+          <a class="hero-link" href="track.html"><span class="play-icon">›</span> Track an order</a>
+        </div>
+        <div class="hero-proof">
+          <div class="avatar-stack" aria-hidden="true">
+            <span>AO</span><span>KI</span><span>JD</span>
+          </div>
+          <div><strong>4.9 <span class="stars">★★★★★</span></strong><small>from happy customers</small></div>
+        </div>
       </div>
-      <div class="hero-dish" aria-hidden="true">
-        <span class="dish-ring dish-ring-one"></span>
-        <span class="dish-ring dish-ring-two"></span>
-        <span class="dish-emoji">🍲</span>
+      <div class="hero-visual" aria-label="Featured meal">
+        <div class="hero-orbit orbit-one"></div>
+        <div class="hero-orbit orbit-two"></div>
+        <div class="featured-photo">
+          <span class="featured-food" aria-hidden="true">🍲</span>
+        </div>
+        <div class="chef-note">
+          <span class="chef-icon">👨🏽‍🍳</span>
+          <div><small>Chef’s choice</small><strong>Today’s special</strong></div>
+        </div>
+        <div class="fresh-note"><span>●</span> Fresh today</div>
       </div>
+    </section>
+
+    <section class="trust-strip" aria-label="Kitchen highlights">
+      <div><span class="trust-icon">◒</span><div><strong>Freshly cooked</strong><small>Prepared after every order</small></div></div>
+      <div><span class="trust-icon">⌁</span><div><strong>Quick preparation</strong><small>Real-time kitchen updates</small></div></div>
+      <div><span class="trust-icon">♡</span><div><strong>Made with care</strong><small>Quality ingredients, always</small></div></div>
     </section>
 
     <section class="menu-section" id="menu">
