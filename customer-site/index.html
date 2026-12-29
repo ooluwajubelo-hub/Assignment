@@ -19,11 +19,24 @@
 
     <nav class="main-nav" aria-label="Main navigation">
       <a class="active" href="./">Menu</a>
+      <a href="#menu">Popular</a>
       <a href="track.html">Track order</a>
     </nav>
 
-    <button class="theme-button" id="themeButton" type="button" aria-label="Switch color theme">☾</button>
+    <div class="header-actions">
+      <button class="icon-button" id="favoritesButton" type="button" aria-label="Show favorites">♡ <span id="favoriteCount">0</span></button>
+      <button class="cart-button" id="cartButton" type="button" aria-label="Open cart">
+        <span>Bag</span>
+        <strong id="cartCount">0</strong>
+      </button>
+      <button class="theme-button" id="themeButton" type="button" aria-label="Switch color theme">☾</button>
+    </div>
   </header>
+
+  <div class="promo-bar">
+    <span><strong>Kitchen offer</strong> Free tracking on every order</span>
+    <a href="#menu">View menu <span>→</span></a>
+  </div>
 
   <main>
     <section class="hero">
@@ -79,6 +92,20 @@
         <button class="category" type="button" data-category="Main">Main dishes</button>
         <button class="category" type="button" data-category="Side">Sides</button>
         <button class="category" type="button" data-category="Drink">Drinks</button>
+        <button class="category" type="button" data-category="Favorites">♡ Favorites</button>
+      </div>
+
+      <div class="menu-toolbar">
+        <p id="menuResultCount">0 dishes</p>
+        <label>
+          <span>Sort</span>
+          <select id="sortMeals">
+            <option value="recommended">Recommended</option>
+            <option value="price-low">Price: Low to high</option>
+            <option value="price-high">Price: High to low</option>
+            <option value="name">Name: A to Z</option>
+          </select>
+        </label>
       </div>
 
       <div class="menu-layout">
@@ -124,8 +151,14 @@
               <strong id="orderTotal">₦0.00</strong>
             </div>
 
+              <div class="promo-code">
+                <input id="promoCode" type="text" placeholder="Promo code">
+                <button id="applyPromo" type="button">Apply</button>
+              </div>
+              <p class="promo-message" id="promoMessage"></p>
+
             <button class="place-order" id="placeOrderButton" type="submit" disabled>
-              Place order <span>→</span>
+                Add to bag <span>＋</span>
             </button>
           </form>
 
@@ -135,7 +168,42 @@
     </section>
   </main>
 
+  <section class="feature-strip" aria-label="Why customers choose us">
+    <div><span>01</span><h3>Live kitchen</h3><p>Follow your meal through every preparation stage.</p></div>
+    <div><span>02</span><h3>Freshly made</h3><p>Every dish is prepared when you place your order.</p></div>
+    <div><span>03</span><h3>Easy tracking</h3><p>One Order ID keeps every update at your fingertips.</p></div>
+  </section>
+
+  <footer class="site-footer">
+    <div>
+      <a class="brand footer-brand" href="./"><span class="brand-mark"><span>VK</span></span><span><strong>Vendor Kitchen</strong><small>Made fresh for you</small></span></a>
+      <p>Beautiful food, made with care and delivered by the kitchen team.</p>
+    </div>
+    <div><strong>Explore</strong><a href="./">Menu</a><a href="track.html">Track order</a></div>
+    <div><strong>Support</strong><a href="mailto:hello@vendorkitchen.example">Contact kitchen</a><a href="#menu">How to order</a></div>
+  </footer>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping bag" aria-hidden="true">
+    <div class="drawer-head">
+      <div><p>Vendor Kitchen</p><h2>Your bag</h2></div>
+      <button id="closeCart" type="button" aria-label="Close bag">×</button>
+    </div>
+    <div class="drawer-items" id="cartItems"></div>
+    <div class="drawer-footer">
+      <div class="drawer-total"><span>Subtotal</span><strong id="cartSubtotal">₦0.00</strong></div>
+      <button class="place-order" id="checkoutBag" type="button" disabled>Checkout bag <span>→</span></button>
+      <p id="cartMessage"></p>
+    </div>
+  </aside>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a class="active" href="./"><span>⌂</span>Menu</a>
+    <button id="mobileFavorites" type="button"><span>♡</span>Saved</button>
+    <button id="mobileCart" type="button"><span>▢</span>Bag</button>
+    <a href="track.html"><span>⌖</span>Track</a>
+  </nav>
   <script src="app.js"></script>
 </body>
 </html>
