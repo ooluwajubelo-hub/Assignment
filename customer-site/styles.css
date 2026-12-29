@@ -491,10 +491,6 @@ main { max-width: 1120px; margin: 0 auto; padding: 22px 24px 70px; }
   box-shadow:0 8px 16px rgba(43,37,33,.12);
 }
 [data-theme="dark"] .quick-add { background:#f3eadf;color:#251c17; }
-.promo-code { display:grid;grid-template-columns:1fr 62px;gap:7px; }
-.promo-code input { border-radius:9px 0 0 9px!important; }
-.promo-code button { border:0;border-radius:0 9px 9px 0;background:var(--accent);color:#fff;font-size:10.5px;font-weight:850;cursor:pointer; }
-.promo-message { min-height:14px;margin:-5px 0 0!important;text-align:left!important;color:var(--green)!important; }
 .feature-strip {
   max-width:1120px;
   margin:0 auto 28px;
